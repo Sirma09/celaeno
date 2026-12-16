@@ -1,0 +1,19 @@
+# 秘密情報
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.pem
+*.key
+
+# 非公開の素材
+private/
+
+# 生成物
+node_modules/
+dist/
+coverage/
+.wrangler/
+
+# OS
+.DS_Store

@@ -1,0 +1,77 @@
+# 設計
+
+## 考え方
+- 名前の CELAENO は、プレアデス星団の青白い星。クトゥルフ神話では、秘密を集めた大図書館がある場所とされる。難しい情報を集め、読める形にするという役割を表す
+- 記事ではなく**事件**を単位にする。1つの事件に、公式・研究・報道の記事を束ねる
+- 結論、かみくだいた解説、用語、自分の言葉での説明、の順に進む
+- 1日最大5件。読み終わりがある
+- 概念の説明は短く。詳しく知りたい人は、GoogleかAI検索へ送る
+
+## データの流れ
+```
+Cron（毎朝 6:00 JST）
+  1 収集    許可リストのフィードを取得し、検査して保存
+  2 束ね    CVE番号が一致する記事を1つの事件にまとめる
+  3 付加    KEVとEPSSを付ける
+  4 選ぶ    最大5件に絞る
+  5 解説    Claude API で作る（道具なし、1回に1事件）
+  6 検査    docs/security.md の5段階。落ちたら見出しとリンクだけ
+  7 公開    朝刊として確定
+Cron（毎朝 7:00 JST）
+  8 通知
+```
+各段階は、途中で失敗してやり直しても結果が変わらないようにする（冪等）。
+
+## 選び方
+点数を画面に出さない。並べる理由を言葉で残す。
+1. KEVに新しく載った
+2. 公式と研究の両方が取り上げた
+3. EPSSが高い
+4. 国内で影響が出ている
+5. 学ぶ価値が高い研究（1日1件まで）
+
+## 情報源
+| 段 | 名前 | 取得先 |
+|---|---|---|
+| 公式 | CISA KEV | `https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json` |
+| 公式 | JPCERT/CC | `https://www.jpcert.or.jp/rss/jpcert.rdf` |
+| 研究 | Project Zero | `https://projectzero.google/feed.xml` |
+| 研究 | watchTowr Labs | `https://labs.watchtowr.com/rss/` |
+| 研究 | Cisco Talos | `https://blog.talosintelligence.com/rss/` |
+| 研究 | Unit 42 | `https://unit42.paloaltonetworks.com/feed/` |
+| 報道 | BleepingComputer | `https://www.bleepingcomputer.com/feed/` |
+| 報道 | The Record | `https://therecord.media/feed` |
+| 報道 | Security NEXT | `https://www.security-next.com/feed` |
+| 報道 | piyolog | `https://piyolog.hatenadiary.jp/rss` |
+| 付加 | FIRST EPSS | `https://api.first.org/data/v1/epss` |
+
+- 著者欄が「Sponsored by」で始まる記事は除く
+- 報道は、事件を知るきっかけとリンクに使う。解説の根拠は公式と研究の原文に置く。公式も研究もない事件は「No official confirmation yet」と表示する
+- 取得は1日1回。条件付きリクエスト（ETag など）を使い、相手に負担をかけない
+- 実装の前に、各サイトの利用規約とrobots.txtを確認し、結果を `docs/adr/` に残す
+
+## 公開と非公開
+| 公開リポジトリ | 非公開 |
+|---|---|
+| アプリのコード、テスト、設計文書、架空データ | 本番用プロンプト、概念辞典（非公開リポジトリで管理し、D1に入れる） |
+| `examples/` に、動作に必要な最小限の見本 | 秘密情報（どのリポジトリにも置かない） |
+
+## PRの順番
+| PR | 内容 | 完了の条件 |
+|---|---|---|
+| 1 | この文書一式と `.gitignore` | 内容を本人が確認 |
+| 2 | 雛形、CI、セキュリティヘッダー | 手元で画面が開き、CIが通る |
+| 3 | 安全な取得処理と、KEVだけの収集 | 収集の攻撃テストが通り、D1に入る |
+| 4 | RSSの収集と、情報源の状態表示 | 1つ落ちても、ほかが動く |
+| 5 | 事件の束ね、EPSS、5件の選択 | 同じCVEの記事が1件にまとまる |
+| 6 | 一覧と記事の画面 | `docs/ui.md` の確認項目を満たす |
+| 7 | 解説の生成と検査 | AIの攻撃テストが通る |
+| 8 | 自分の言葉で書く欄と、Coverage | 解答が保存される |
+| 9 | Web Push | 実機に届く |
+| 10 | 公開デモとREADME | 架空データだけで動く |
+
+PR 6 が終わったら、AIの解説がないまま1週間使い、選び方を直す。
+
+## 先に確かめること
+- Workersの無料枠にはCPU時間の制限がある。KEVのJSONは約2MBあるので、PR 3 で実測する
+- 情報源によっては、クラウドからの取得を拒否することがある。PR 4 で本番環境から確かめる。拒否されても回避策は取らず、その情報源を外す
