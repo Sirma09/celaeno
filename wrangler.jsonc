@@ -1,0 +1,25 @@
+// Cloudflare Workers の設定。秘密情報、アカウントID、本番のURLはここに書かない。
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "celaeno",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  "assets": {
+    // Vite のビルド結果
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 静的ファイルも含めて、すべてのリクエストを先に Worker に通す。
+    // false だと、ファイルがあるときは Worker を通らず、セキュリティヘッダーが付かない。
+    "run_worker_first": true
+  },
+
+  // wrangler の利用状況をCloudflareに送らない（docs/adr/0002）
+  "send_metrics": false,
+
+  "dev": {
+    // 手元だけで待ち受ける。ネットワークに公開しない
+    "ip": "localhost",
+    "port": 8787
+  }
+}
