@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 読み取りだけ。必要になったジョブでだけ、個別に足す
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # wrangler の利用状況を送らない（docs/adr/0002）
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      # Actions はタグではなくコミットSHAで固定する。タグは後から付け替えられるため
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 後のステップに GitHub のトークンを残さない
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # lockfile どおりに入れる。インストール時のスクリプトは動かさない
+      - run: npm ci --ignore-scripts
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # 画面のビルドと、Worker の組み立て（--dry-run なのでアップロードはしない）
+      - run: npm run build

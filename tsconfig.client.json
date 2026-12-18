@@ -1,0 +1,9 @@
+{
+  // 画面用。ブラウザの型（DOM）と、Vite が CSS の import などを理解するための型を使う
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["src/client"]
+}
