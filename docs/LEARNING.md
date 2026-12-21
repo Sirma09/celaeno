@@ -48,7 +48,7 @@ PRごとに、何が増え、データがどう流れ、どこから読めばよ
 `npm test` は通ってしまいます。テストは `app.request()` で Worker を直接呼んでいて、`wrangler.jsonc` の設定を通らないからです。これが、偽の ASSETS を使うテストに加えて `curl -I` でも確かめる理由です（docs/adr/0003）。
 </details>
 
-## PR 2.5（GitHub #3） Today's 5 / Also today、PR のまとめ直し
+## PR 2.5（GitHub #4） Today's 5 / Also today、PR のまとめ直し
 
 ### 増えたもの
 - 取得は全件。解説は最大5事件（Today's 5、件数は設定値）。残りは見出しとリンクだけの Also today（AI なし、読み終わりに数えない）
