@@ -7,7 +7,7 @@
   color-scheme: dark;
 }
 
-/* フォントは PR 6 で自分のドメインから配る。それまでは端末の文字を使う */
+/* フォントは PR 4 で自分のドメインから配る。それまでは端末の文字を使う */
 html {
   background: var(--graphite-bg);
   color: var(--frost);

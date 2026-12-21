@@ -1,2 +1,42 @@
-# celaeno
-Multiple sources. One clear story. A daily security briefing that explains what matters.
+# CELAENO
+
+Multiple sources. One clear story.
+
+CELAENO is planned as a PWA that collects security news every morning and explains up to five key incidents to beginners, clearly enough that they can follow conversations at work.
+
+## Why
+
+Security news is fast, noisy, and full of jargon. Beginners often see the same incident reported many times, and still cannot tell what happened or why it matters. CELAENO aims to group articles by incident, put official and research sources first, and give a short daily briefing that has an end.
+
+## Status
+
+**Early development. There is no working news feed yet.**
+
+- Done (PR 1–2): design documents, project scaffold (Cloudflare Workers + Hono, Vite + Vanilla TypeScript), CI, and security headers. The page currently shows only the app name and tagline.
+- Planned, not built yet: news collection, grouping articles into incidents, the daily selection ("Today's 5" with explanations, and "Also today" with headlines and links only), AI-generated explanations with automated checks, and Web Push notifications.
+
+See [`docs/design.md`](docs/design.md) for the planned PR order.
+
+## Principles
+
+- **Security first.** Every fetched article will be treated as written by an attacker. The AI will get no tools, and its output will be shown only after it passes both programmatic checks against the source text and a review by a separate AI call. A strict Content Security Policy is already applied to every response. External domains, `unsafe-inline`, and `unsafe-eval` will never be added to it. No ads. See [`docs/security.md`](docs/security.md).
+- **Public vs. private.** This repository is public. It contains the app code, tests, and design documents, and will contain fictional sample data. The production prompts and concept dictionary will be kept in a private repository. Secrets, personal data, and fetched article text are never committed anywhere.
+- **Readable code.** The code is written so that its author can explain how it works. Each PR adds notes to [`docs/LEARNING.md`](docs/LEARNING.md) and records decisions in [`docs/adr/`](docs/adr/).
+
+## Development
+
+```sh
+npm ci --ignore-scripts
+npm run typecheck
+npm test
+npm run build
+```
+
+---
+
+## 日本語の要約
+
+CELAENO（セラエノ）は、セキュリティのニュースを毎朝集め、重要な最大5事件を初心者向けに解説する予定の PWA です。
+
+- **現在の状態**：PR 2（雛形、CI、セキュリティヘッダー）まで完了しています。まだニュースの収集も解説も動いておらず、画面にはアプリ名とタグラインだけが表示されます。
+- **方針**：セキュリティを最優先します。取得した記事は攻撃者が書いたものとして扱う予定です。AI の解説は、プログラムでの原文との照合と、別の AI による検査の両方に通ったものだけを出す予定です。CSP に外部のドメイン、`unsafe-inline`、`unsafe-eval` は足さず、広告は入れません。公開リポジトリにはコード、テスト、設計文書、架空データだけを置き、本番用プロンプトと概念辞典は非公開で管理する予定です。秘密情報、個人データ、記事の本文はどこにもコミットしません。

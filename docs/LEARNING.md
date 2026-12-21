@@ -47,3 +47,33 @@ PRごとに、何が増え、データがどう流れ、どこから読めばよ
 
 `npm test` は通ってしまいます。テストは `app.request()` で Worker を直接呼んでいて、`wrangler.jsonc` の設定を通らないからです。これが、偽の ASSETS を使うテストに加えて `curl -I` でも確かめる理由です（docs/adr/0003）。
 </details>
+
+## PR 2.5（GitHub #3） Today's 5 / Also today、PR のまとめ直し
+
+### 増えたもの
+- 取得は全件。解説は最大5事件（Today's 5、件数は設定値）。残りは見出しとリンクだけの Also today（AI なし、読み終わりに数えない）
+- 方針「広告は入れない。CSP に外部のドメイン、`unsafe-inline`、`unsafe-eval` を足さない」。PR は10段階から7段階へ
+- README と、Claude Code の権限設定（`.claude/settings.json`）
+
+### データの流れ
+コードはまだない。予定は docs/design.md「データの流れ」の 4 選ぶ → 5 解説。Today's 5 だけが 5 解説 → 6 検査へ進み、Also today は 4 から 7 公開へそのまま進む。関数名は PR 4 で決まる。
+
+### 最初に読む3ファイル
+1. `docs/adr/0004-解説する件数とPRのまとめ直し.md`：なぜ全件に解説をつけないのか
+2. `docs/design.md`：「データの流れ」と「PRの順番」
+3. `.claude/settings.json`：エージェントに何を許し、何を禁じているか
+
+### 壊してみる課題
+`.claude/settings.json` の `deny` には `Bash(git commit *)` があります。では、エージェントが `git -c user.name=x commit -m "..."` と書いたら止まるでしょうか。
+
+<details>
+<summary>答え</summary>
+
+deny では止まりません。ただし、黙って実行されることもありません。確認画面が出て、人が判断します。
+
+1. 権限の規則は、コマンドの文字列の先頭から照合します。`git` と `commit` の間に `-c user.name=x` が入ると、`git commit *` に一致しません。つまり deny には一致しません
+2. allow にも一致しません。allow にある git は `status`、`diff`、`log` だけです
+3. deny にも allow にも一致しない操作は、確認画面が出ます。人が許可するまで実行されません
+
+つまり、deny は「確実に断る」もので、それ以外の操作は「人に聞く」になります。ただし、確認を飛ばすモードで動かしているときや、人が深く考えずに許可したときは、そのまま実行されます。本当に守りたいもの（main への push など）は、GitHub のブランチ保護のように、エージェントの外側でも止めます。
+</details>

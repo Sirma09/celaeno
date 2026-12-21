@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)", "Bash(npm test)", "Bash(npm run build)",
+      "Bash(npm audit)", "Bash(npm view *)",
+      "Bash(git status)", "Bash(git status *)", "Bash(git diff)", "Bash(git diff *)", "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(npm install *)", "Bash(npm i *)", "Bash(npx *)", "Bash(curl *)",
+      "Bash(npm install)", "Bash(npm i)"
+    ],
+    "deny": [
+      "Bash(git push *)", "Bash(git commit *)", "Bash(git reset --hard *)",
+      "Bash(rm -rf *)", "Bash(sudo *)", "Bash(wrangler deploy *)", "Bash(npx wrangler deploy *)",
+      "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(./.env)", "Read(./.env.*)", "Read(./.dev.vars)",
+      "Edit(~/.zshrc)", "Edit(~/.ssh/**)",
+      "Bash(git push)", "Bash(git commit)", "Read(./.dev.vars.*)"
+    ]
+  }
+}
