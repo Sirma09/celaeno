@@ -2,7 +2,7 @@
 
 Multiple sources. One clear story.
 
-セキュリティの重要ニュースを毎朝最大5件に絞り、初心者が実務の会話についていけるところまで解説するPWA。
+セキュリティのニュースを毎朝全件取得し、重要な最大5事件（Today's 5）を、初心者が実務の会話についていけるところまで解説するPWA。残りは見出しとリンクだけを「Also today」に並べ、AIは使わない。5 という件数は設定値にする。
 
 作業の前に、関係する文書を読むこと。
 
@@ -19,6 +19,10 @@ Multiple sources. One clear story.
 2. 開発者本人が、完成後にコードを読んで仕組みを説明できる状態にする
 
 2は1と同じくらい重要。動くだけで読めないコードは失敗とみなす。
+
+## 方針
+- 広告は入れない
+- CSP に外部のドメイン、`unsafe-inline`、`unsafe-eval` を足さない。機能の都合でも同じ。`'self'` の追加（`font-src`、`connect-src`、`manifest-src` など）は、必要になった PR で理由を書いて行う（`docs/security.md`「3. 表示」）
 
 ## 技術構成（変更するときは、先に提案して承認を得る）
 - Cloudflare Workers（Cron Triggers）、Hono、D1
