@@ -23,6 +23,11 @@ export type Source = {
   url: string;
   /** 応答の大きさの上限（バイト）。これを超えたら読むのをやめて失敗にする */
   maxBytes: number;
+  /**
+   * 国内の情報源か。選び方の「4. 国内で影響が出ている」の目安に使う（docs/adr/0009）。
+   * 国内の情報源が取り上げたことを、国内に影響があることの代わりとみなす
+   */
+  domestic?: true;
 };
 
 const MiB = 1024 * 1024;
@@ -37,18 +42,32 @@ export const SOURCES: readonly Source[] = [
     // 2026年12月時点で約2MB。増えても余裕があるように3倍にしている
     maxBytes: 6 * MiB,
   },
-  { id: "jpcert", name: "JPCERT/CC", tier: "official", kind: "feed", url: "https://www.jpcert.or.jp/rss/jpcert.rdf", maxBytes: 3 * MiB },
+  { id: "jpcert", name: "JPCERT/CC", tier: "official", kind: "feed", url: "https://www.jpcert.or.jp/rss/jpcert.rdf", maxBytes: 3 * MiB, domestic: true },
   { id: "project-zero", name: "Project Zero", tier: "research", kind: "feed", url: "https://projectzero.google/feed.xml", maxBytes: 3 * MiB },
   { id: "watchtowr", name: "watchTowr Labs", tier: "research", kind: "feed", url: "https://labs.watchtowr.com/rss/", maxBytes: 3 * MiB },
   { id: "talos", name: "Cisco Talos", tier: "research", kind: "feed", url: "https://blog.talosintelligence.com/rss/", maxBytes: 3 * MiB },
   // Unit 42 と BleepingComputer は、利用規約と robots.txt の確認の結果、外した（docs/adr/0006）
   { id: "the-record", name: "The Record", tier: "news", kind: "feed", url: "https://therecord.media/feed", maxBytes: 3 * MiB },
-  { id: "security-next", name: "Security NEXT", tier: "news", kind: "feed", url: "https://www.security-next.com/feed", maxBytes: 3 * MiB },
-  { id: "piyolog", name: "piyolog", tier: "news", kind: "feed", url: "https://piyolog.hatenadiary.jp/rss", maxBytes: 3 * MiB },
+  { id: "security-next", name: "Security NEXT", tier: "news", kind: "feed", url: "https://www.security-next.com/feed", maxBytes: 3 * MiB, domestic: true },
+  { id: "piyolog", name: "piyolog", tier: "news", kind: "feed", url: "https://piyolog.hatenadiary.jp/rss", maxBytes: 3 * MiB, domestic: true },
 ];
 
+/**
+ * 付加の情報源 FIRST EPSS（docs/design.md「情報源」の「付加」）。
+ *
+ * 記事のフィードではないので SOURCES には入れない（収集の対象にも、記事へのリンクの許可ホストにも入らない）。
+ * 問い合わせの URL は、この url に、検査した CVE 番号だけを付けて作る（src/worker/edition/epss.ts）。
+ */
+export const EPSS_SOURCE = {
+  id: "epss",
+  name: "FIRST EPSS",
+  url: "https://api.first.org/data/v1/epss",
+  /** CVE 番号 50 件分の応答は数 KB。余裕をみて 1MiB */
+  maxBytes: 1 * MiB,
+} as const;
+
 /** 情報源の一覧から、許可するホスト名の集合を作る */
-export function hostsOf(sources: readonly Source[]): ReadonlySet<string> {
+export function hostsOf(sources: readonly { url: string }[]): ReadonlySet<string> {
   return new Set(sources.map((s) => new URL(s.url).hostname));
 }
 

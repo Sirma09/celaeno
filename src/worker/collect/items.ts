@@ -27,6 +27,8 @@ export type FeedItem = {
   url: string;
   /** ISO 8601（UTC）。文字列の順に並べると、日付の順になる */
   publishedAt: string;
+  /** フィードの要約（まだ HTML のまま。items 表には入れない）。ないときは項目を付けない */
+  summary?: string;
 };
 
 export type ValidationResult = {
@@ -66,7 +68,7 @@ export function validateFeedItems(raw: RawFeedItem[], now: Date, allowedHosts: R
       continue;
     }
     seen.add(allowedUrl);
-    result.items.push({ title, url: allowedUrl, publishedAt });
+    result.items.push({ title, url: allowedUrl, publishedAt, ...(r.summary === undefined ? {} : { summary: r.summary }) });
   }
   // 上限を超えた分も、捨てた件数に数える
   result.rejected += Math.max(0, raw.length - MAX_ITEMS_PER_FEED);

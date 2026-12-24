@@ -1,5 +1,6 @@
 import { app, type Bindings } from "./app";
-import { collectAll } from "./collect/collect";
+import { createAnthropicModel } from "./explain/model";
+import { runMorning } from "./morning";
 
 /**
  * Worker の入口（wrangler.jsonc の main）。
@@ -13,10 +14,12 @@ export default {
   fetch: app.fetch,
 
   /**
-   * 予定の時刻（scheduledTime）を「今回の収集の時刻」として使う。
-   * waitUntil に渡すと、この関数が戻った後も、収集が終わるまで Worker が動き続ける。
+   * 予定の時刻（scheduledTime）を「今回の時刻」として使う。収集、朝刊、解説の時刻はすべてこれにそろえる。
+   * waitUntil に渡すと、この関数が戻った後も、毎朝の流れが終わるまで Worker が動き続ける。
    */
   scheduled(controller, env, ctx) {
-    ctx.waitUntil(collectAll(env.DB, { now: new Date(controller.scheduledTime) }));
+    // API キーは Workers の secret から読む。なければ解説を作らない
+    const model = env.ANTHROPIC_API_KEY ? createAnthropicModel(env.ANTHROPIC_API_KEY) : null;
+    ctx.waitUntil(runMorning(env.DB, { now: new Date(controller.scheduledTime), model }));
   },
 } satisfies ExportedHandler<Bindings>;

@@ -13,11 +13,16 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
     "@rgrove/parse-xml": "5.2.0",
     "hono": "4.13.27"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261209.1",
+    "@fontsource/geist": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans-jp": "5.3.2",
+    "@fontsource/shippori-mincho": "5.3.1",
     "jsdom": "31.3.0",
     "miniflare": "5.20261208.1",
     "typescript": "7.0.2",

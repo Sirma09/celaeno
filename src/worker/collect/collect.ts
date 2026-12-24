@@ -1,7 +1,9 @@
 import { hostsOf, SOURCES, type Source } from "../../shared/sources";
-import { loadSourceStates, recordFailure, recordSuccess, saveItems, saveKevEntries, type SourceState } from "../db";
+import { SETTINGS } from "../config";
+import { loadSourceStates, recordFailure, recordSuccess, saveItems, saveItemTexts, saveKevEntries, type SourceState } from "../db";
+import { htmlToText, truncate } from "../explain/sanitize";
 import { FeedParseError, parseFeed } from "./feed";
-import { validateFeedItems } from "./items";
+import { validateFeedItems, type FeedItem } from "./items";
 import { KevParseError, parseKev } from "./kev";
 import { safeFetch, type FetchFn } from "./safe-fetch";
 
@@ -49,6 +51,19 @@ export async function collectAll(db: D1Database, deps: CollectDeps): Promise<Sou
     console.log(JSON.stringify({ event: "collect", ...o }));
   }
   return outcomes;
+}
+
+/**
+ * 解説の資料にする要約。HTML を文字だけにし、見えない文字を消し、長さを切る（src/worker/explain/sanitize.ts）。
+ * 朝刊に入りうる新しい記事（公開日が articleMaxAgeHours 以内）だけにして、D1 への書き込みを抑える。
+ */
+export function textsForExplanation(items: readonly FeedItem[], now: Date): { url: string; text: string }[] {
+  const since = new Date(now.getTime() - SETTINGS.articleMaxAgeHours * 60 * 60 * 1000).toISOString();
+  return items.flatMap((i) => {
+    if (i.summary === undefined || i.publishedAt < since) return [];
+    const text = truncate(htmlToText(i.summary), SETTINGS.maxDocumentChars);
+    return text === "" ? [] : [{ url: i.url, text }];
+  });
 }
 
 export async function collectSource(
@@ -104,6 +119,8 @@ export async function collectSource(
       if (checked.items.length === 0 && checked.rejected > 0) return await fail("no_valid_items");
       saved = await saveItems(db, source.id, checked.items, deps.now);
       rejected = checked.rejected;
+      // 公式と研究の記事だけ、要約を解説の資料として一時的に保存する。報道は解説の根拠にしない（docs/design.md「情報源」）
+      if (source.tier !== "news") await saveItemTexts(db, source.id, textsForExplanation(checked.items, deps.now));
     }
 
     // 5. 状態の記録。ETag は、保存まで成功したときだけ新しくする。

@@ -7,7 +7,7 @@ import { app, type Bindings } from "../src/worker/app";
  * CSP を変えるときは、実装（src/worker/security-headers.ts）とこの文字列の両方を、意図して書き換える。
  */
 const EXPECTED_CSP =
-  "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 /**
  * 本物の ASSETS の代わり。渡した関数で応答を決める。
@@ -52,6 +52,13 @@ describe("実際の応答の CSP", () => {
     expect(csp).not.toBeNull();
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).not.toContain("unsafe-eval");
+  });
+
+  it("外部のドメインを許可しない（許可する先は 'self' と 'none' だけ）", async () => {
+    const res = await app.request("/", {}, okAssets);
+    const sources = (res.headers.get("Content-Security-Policy") ?? "").split(";").flatMap((d) => d.trim().split(/\s+/).slice(1));
+    expect(sources.length).toBeGreaterThan(0);
+    for (const s of sources) expect(["'self'", "'none'"]).toContain(s);
   });
 });
 

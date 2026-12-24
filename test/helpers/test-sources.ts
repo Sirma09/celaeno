@@ -11,5 +11,8 @@ export const TEST_SOURCES: readonly Source[] = [
   { id: "test-rss", name: "Test News", tier: "news", kind: "feed", url: "https://rss.example.com/feed", maxBytes: 1024 * 1024 },
 ];
 
+/** テスト用の EPSS の問い合わせ先（本番は api.first.org。src/shared/sources.ts の EPSS_SOURCE） */
+export const TEST_EPSS = { id: "test-epss", url: "https://epss.example.com/data/v1/epss", maxBytes: 64 * 1024 };
+
 /** TEST_SOURCES のホスト。example.com そのものは含まない */
 export const TEST_HOSTS: ReadonlySet<string> = new Set(TEST_SOURCES.map((s) => new URL(s.url).hostname));

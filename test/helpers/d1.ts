@@ -1,6 +1,12 @@
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
-// Vite の ?raw で、SQL ファイルの中身を文字列として読み込む（型は test/raw.d.ts）
-import migration from "../../migrations/0001_collect.sql?raw";
+// Vite の ?raw で、SQL ファイルの中身を文字列として読み込む（型は test/raw.d.ts）。
+// migrations/ にファイルを足したら、ここにも足す（番号の順に実行する）
+import migration0001 from "../../migrations/0001_collect.sql?raw";
+import migration0002 from "../../migrations/0002_edition.sql?raw";
+import migration0003 from "../../migrations/0003_explain.sql?raw";
+import migration0004 from "../../migrations/0004_answers.sql?raw";
+
+const MIGRATIONS = [migration0001, migration0002, migration0003, migration0004];
 
 /**
  * テスト用の D1。miniflare が手元で workerd（Workers の実行環境）を起動し、その中の本物の D1 を使う。
@@ -27,7 +33,7 @@ export async function createTestD1(): Promise<TestD1> {
   );
   // miniflare の D1 の型は、miniflare が持っている workers-types の版のもの。使い方は同じなので、こちらの型として扱う
   const db = (await mf.getD1Database("DB")) as unknown as D1Database;
-  await applyMigration(db, migration);
+  for (const m of MIGRATIONS) await applyMigration(db, m);
   return { db, dispose: () => mf.dispose() };
 }
 
