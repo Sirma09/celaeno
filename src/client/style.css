@@ -1,79 +1,570 @@
-/* 色は docs/ui.md の「色」の表から。名前もそろえる。 */
+/*
+ * 見た目（docs/ui.md）。静かで、読み物として美しいこと。迷ったら足さずに削る。
+ * 色の名前は docs/ui.md の「色」の表にそろえる。どの組み合わせもコントラスト比 4.5 以上（docs/adr/0010）。
+ */
 :root {
+  --graphite: #111316; /* 一覧、入力欄 */
   --graphite-bg: #17191c; /* 背景 */
+  --slate: #1f2327; /* 解説、時間軸の面 */
+  --slate-selected: #272c32; /* 選択中 */
   --frost: #edeff2; /* 文字 */
   --frost-sub: #c9ced6; /* 本文の補助 */
   --mist: #9ba3ae; /* 補足 */
+  --ice: #a9ddf5; /* 強調。選択中、主要なボタン、公式の情報源、ロゴだけに使う */
+  --alert: #ff9b8f; /* 操作の失敗だけに使う */
+
+  --font-ui: "Geist", system-ui, sans-serif; /* 英語の部品と日付 */
+  --font-heading: "Shippori Mincho", serif; /* 日本語の見出し */
+  --font-body: "IBM Plex Sans JP", system-ui, sans-serif; /* 日本語の本文 */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* CVE 番号 */
+
+  --motion: 180ms; /* 状態の変化だけに使う（150〜200ミリ秒） */
+  --tap: 44px; /* ボタンとリンクの最小の大きさ */
 
   color-scheme: dark;
 }
 
-/* フォントは PR 4 で自分のドメインから配る。それまでは端末の文字を使う */
+/* 「動きを減らす」設定では、動きを止める */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 html {
   background: var(--graphite-bg);
   color: var(--frost);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.85;
 }
 
 body {
   margin: 0;
+  /* 幅 360px でも横にはみ出さない。長い英単語や URL、CVE 番号も折り返す */
+  overflow-wrap: anywhere;
 }
 
-main {
-  box-sizing: border-box;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 32px 24px;
+a {
+  color: inherit;
+  transition: color var(--motion), background-color var(--motion);
 }
 
-h1 {
+/* キーボードで動かすときの目印。Ice は使わない（強調の色を増やさないため） */
+:focus-visible {
+  outline: 2px solid var(--frost);
+  outline-offset: 2px;
+}
+
+/* ---------- 上の帯 ---------- */
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--slate-selected);
+  font-family: var(--font-ui);
+}
+
+.logo {
+  flex: none;
+}
+
+.masthead h1 {
   margin: 0;
-  font-size: 2rem;
+  font-size: 1.25rem;
   font-weight: 300;
   letter-spacing: 0.2em;
 }
 
-.tagline {
-  margin: 8px 0 0;
-  color: var(--frost-sub);
-  font-size: 1rem;
-  line-height: 1.85;
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
 }
 
-/* 動作確認用の最小の一覧（PR 3）。見た目は PR 4 で作り直す */
-h2 {
-  margin: 40px 0 8px;
-  font-size: 1rem;
-  font-weight: 600;
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 10px;
   color: var(--frost-sub);
+  text-decoration: none;
 }
 
-#headlines-status {
+.nav a:hover {
+  color: var(--frost);
+}
+
+/* ---------- 並べ方 ---------- */
+/* 狭い画面：一覧か記事のどちらか1つだけを出す */
+.pane {
+  padding: 20px;
+  min-width: 0;
+}
+
+#app[data-view="list"] .article-pane,
+#app[data-view="list"] .coverage-pane,
+#app[data-view="article"] .list-pane,
+#app[data-view="article"] .coverage-pane,
+#app[data-view="coverage"] .list-pane,
+#app[data-view="coverage"] .article-pane {
+  display: none;
+}
+
+/* 広い画面（900px 以上）：一覧と記事を横に並べる */
+@media (min-width: 900px) {
+  #app {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    min-height: calc(100vh - 69px);
+  }
+
+  #app[data-view="article"] .list-pane,
+  #app[data-view="list"] .article-pane {
+    display: block;
+  }
+
+  .list-pane {
+    background: var(--graphite);
+    border-right: 1px solid var(--slate-selected);
+  }
+
+  .article-pane {
+    padding: 32px 40px;
+  }
+
+  #app[data-view="coverage"] .coverage-pane {
+    grid-column: 1 / -1;
+  }
+
+  .back {
+    display: none;
+  }
+}
+
+/* ---------- 一覧 ---------- */
+.edition {
+  font-family: var(--font-ui);
+}
+
+.edition-heading {
   margin: 0;
+  font-size: 1.75rem;
+  font-weight: 300; /* 大きな日付は Geist Light */
+  line-height: 1.4;
+}
+
+.progress {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  color: var(--frost-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin: 8px 0;
   color: var(--mist);
+  font-family: var(--font-ui);
+}
+
+.source-alerts {
+  margin: 16px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--slate-selected);
+  color: var(--frost-sub);
+  font-family: var(--font-ui);
   font-size: 0.875rem;
 }
 
-#headlines {
+.source-alerts p {
+  margin: 0;
+}
+
+.list h2:not(.edition-heading),
+.article-section h3,
+.coverage h2 {
+  margin: 32px 0 8px;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--mist);
+}
+
+.today-list,
+.also-list,
+.sources {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#headlines li {
-  padding: 12px 0;
-  border-bottom: 1px solid #272c32;
+.today-item {
+  border-bottom: 1px solid var(--slate-selected);
 }
 
-#headlines .title {
-  font-size: 1rem;
-  line-height: 1.85;
-  color: var(--frost);
-  overflow-wrap: anywhere;
+.today-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: 12px 12px 12px 14px;
+  border-left: 2px solid transparent;
+  text-decoration: none;
 }
 
-#headlines .meta {
-  margin: 4px 0 0;
+.today-link:hover {
+  background: var(--slate);
+}
+
+/* 選択中の項目：Ice の線と、選択中の面 */
+.today-item.is-selected .today-link {
+  background: var(--slate-selected);
+  border-left-color: var(--ice);
+}
+
+.today-link .title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.today-item.is-read .title {
+  color: var(--frost-sub);
+}
+
+.today-link .reasons,
+.today-link .meta,
+.read-mark {
+  font-family: var(--font-ui);
   font-size: 0.8125rem; /* 13px */
   color: var(--mist);
+}
+
+.also-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--slate-selected);
+}
+
+.also-list .title {
+  display: inline-block;
+  min-height: var(--tap);
+  padding: 8px 0;
+  line-height: 1.6;
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--mist);
+}
+
+.unconfirmed {
+  margin: 4px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--frost-sub);
+}
+
+/* ---------- 記事 ---------- */
+.article {
+  max-width: 720px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-family: var(--font-ui);
+  color: var(--frost-sub);
+}
+
+.article-title {
+  margin: 8px 0 4px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.6;
+}
+
+.article-title:focus {
+  outline: none;
+}
+
+.cve-list,
+.facts .cve {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  color: var(--frost-sub);
+}
+
+.unavailable {
+  margin: 24px 0;
+  padding: 12px 16px;
+  background: var(--slate);
+  font-family: var(--font-ui);
+  color: var(--frost);
+}
+
+.conclusions {
+  margin: 0;
+  padding: 16px 16px 16px 36px;
+  background: var(--slate);
+}
+
+.conclusions li + li {
+  margin-top: 8px;
+}
+
+.paragraphs p {
+  margin: 0 0 12px;
+}
+
+.citations,
+.citation {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--mist);
+}
+
+.depth-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.depth-tab {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 16px;
+  border: 1px solid var(--slate-selected);
+  background: transparent;
+  color: var(--frost-sub);
+  font: inherit;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: color var(--motion), background-color var(--motion), border-color var(--motion);
+}
+
+.depth-tab[aria-selected="true"] {
+  background: var(--slate-selected);
+  border-color: var(--ice);
+  color: var(--frost);
+}
+
+.key-hint {
+  color: var(--mist);
+  font-size: 0.8125rem;
+}
+
+.depth-panel {
+  padding: 16px;
+  background: var(--slate);
+}
+
+.analogy {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--slate-selected);
+  color: var(--frost-sub);
+}
+
+.analogy p {
+  margin: 0;
+}
+
+.label {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--mist);
+}
+
+.terms dt {
+  margin-top: 12px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.terms dd {
+  margin: 0;
+}
+
+.terms dd p {
+  margin: 0;
+}
+
+.search-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  color: var(--frost-sub);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.facts dt {
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  color: var(--mist);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* 時間軸：狭い画面では縦、広い画面では横（docs/ui.md「画面」） */
+.timeline {
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  background: var(--slate);
+}
+
+.timeline-item {
+  display: grid;
+  gap: 0;
+  padding: 0 0 12px 14px;
+  border-left: 1px solid var(--slate-selected);
+}
+
+.timeline-item time,
+.timeline-item .label {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--mist);
+}
+
+@media (min-width: 900px) {
+  .timeline {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto; /* 点が多いときは、時間軸の中だけで横に動かす */
+  }
+
+  .timeline-item {
+    flex: 0 0 200px;
+    padding: 12px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--slate-selected);
+  }
+}
+
+.sources .source {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--slate-selected);
+}
+
+.sources .title {
+  display: inline-block;
+  min-height: var(--tap);
+  padding: 8px 0;
+  line-height: 1.6;
+}
+
+/* 公式の情報源は Ice で示す */
+.sources .tier-official .meta {
+  color: var(--ice);
+}
+
+/* ---------- 自分の言葉で書く欄 ---------- */
+.answer textarea {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  padding: 12px;
+  border: 1px solid var(--slate-selected);
+  background: var(--graphite);
+  color: var(--frost);
+  font: inherit;
+  line-height: 1.85;
+  resize: vertical;
+}
+
+.answer .prompt {
+  margin: 0 0 8px;
+  color: var(--frost-sub);
+}
+
+.answer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* 主要なボタン：Ice */
+.primary-button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 20px;
+  border: none;
+  background: var(--ice);
+  color: var(--graphite);
+  font: inherit;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: opacity var(--motion);
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.save-status {
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  color: var(--mist);
+}
+
+.save-status.is-error {
+  color: var(--alert);
+}
+
+/* ---------- Coverage ---------- */
+.coverage {
+  max-width: 720px;
+}
+
+.coverage-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.coverage-list dt {
+  margin: 0;
+}
+
+.coverage-list dd {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  color: var(--mist);
+}
+
+.coverage-list dd.status-written {
+  color: var(--frost);
 }

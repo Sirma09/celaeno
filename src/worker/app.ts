@@ -1,6 +1,9 @@
 import { Hono } from "hono";
 import { SOURCES } from "../shared/sources";
 import { listRecentItems } from "./db";
+import type { Bindings } from "./env";
+import { answerRoutes } from "./routes/answers";
+import { todayRoutes } from "./routes/today";
 import { securityHeaders } from "./security-headers";
 
 /*
@@ -8,13 +11,7 @@ import { securityHeaders } from "./security-headers";
  * Worker の入口（Workers が呼ぶもの）は index.ts にある。
  */
 
-/** wrangler.jsonc で Worker に渡しているもの。 */
-export type Bindings = {
-  /** Vite がビルドした dist/ の静的ファイル */
-  ASSETS: Fetcher;
-  /** 記事と情報源の状態を入れるデータベース（migrations/ の表） */
-  DB: D1Database;
-};
+export type { Bindings } from "./env";
 
 /** 一覧の API が返す記事の数の上限 */
 export const ITEMS_LIMIT = 100;
@@ -24,7 +21,7 @@ export const app = new Hono<{ Bindings: Bindings }>();
 // 最初に登録して、すべての応答を通す
 app.use("*", securityHeaders);
 
-// 一覧の画面が読む、記事の見出し（新しい順）。読むだけで、何も書き換えない。
+// 収集した記事の見出し（新しい順）。PR 3 の動作確認用。読むだけで、何も書き換えない。
 // 収集を始める URL は作らない。収集は Cron だけが起動する（docs/security.md「4. 利用者と管理」）
 app.get("/api/items", async (c) => {
   const names = new Map(SOURCES.map((s) => [s.id, s.name]));
@@ -38,6 +35,11 @@ app.get("/api/items", async (c) => {
     })),
   });
 });
+
+// 一覧と記事の画面が読む API（PR 4）
+app.route("/api", todayRoutes);
+// 自分の言葉で書く欄と Coverage（PR 6）
+app.route("/api", answerRoutes);
 
 // 画面のファイル（HTML、JS、CSS）は ASSETS から返す。HEAD もここに来る。
 // ファイルがなければ ASSETS が 404 を返す。

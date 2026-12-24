@@ -8,17 +8,43 @@
     <script type="module" src="/src/client/main.ts"></script>
   </head>
   <body>
-    <main>
-      <header>
-        <h1>CELAENO</h1>
-        <p class="tagline">Multiple sources. One clear story.</p>
-      </header>
-      <!-- 動作確認用の最小の一覧（PR 3）。中身は src/client/main.ts が textContent で入れる -->
-      <section aria-labelledby="headlines-title">
-        <h2 id="headlines-title">Headlines</h2>
-        <p id="headlines-status" aria-live="polite">Loading</p>
-        <ol id="headlines"></ol>
-      </section>
+    <header class="masthead">
+      <!--
+        ロゴ（docs/ui.md「ロゴ」）。3枚の盾を120度ずつ回して重ね、2枚以上が重なった部分だけを Ice で塗る。線は Frost。
+        色は属性で書く（style 属性は CSP で使えないため）。飾りなので、読み上げない
+      -->
+      <svg class="logo" viewBox="-50 -50 100 100" width="40" height="40" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="shield" d="M0 -42 L20 -34 L20 -12 C20 4 11 14 0 20 C-11 14 -20 4 -20 -12 L-20 -34 Z" />
+          <clipPath id="clip-a"><use href="#shield" /></clipPath>
+          <clipPath id="clip-b"><use href="#shield" transform="rotate(120)" /></clipPath>
+        </defs>
+        <g fill="#A9DDF5">
+          <!-- 盾 A と、B か C が重なる部分 -->
+          <g clip-path="url(#clip-a)">
+            <use href="#shield" transform="rotate(120)" />
+            <use href="#shield" transform="rotate(240)" />
+          </g>
+          <!-- 盾 B と C が重なる部分 -->
+          <g clip-path="url(#clip-b)"><use href="#shield" transform="rotate(240)" /></g>
+        </g>
+        <g fill="none" stroke="#EDEFF2" stroke-width="2.5" stroke-linejoin="round">
+          <use href="#shield" />
+          <use href="#shield" transform="rotate(120)" />
+          <use href="#shield" transform="rotate(240)" />
+        </g>
+      </svg>
+      <h1>CELAENO</h1>
+      <nav class="nav" aria-label="Sections">
+        <a href="#/">Today</a>
+        <a href="#/coverage">Coverage</a>
+      </nav>
+    </header>
+    <!-- 中身は src/client/main.ts が、すべて textContent で入れる -->
+    <main id="app" data-view="list">
+      <div id="list-pane" class="pane list-pane"></div>
+      <div id="article-pane" class="pane article-pane"></div>
+      <div id="coverage-pane" class="pane coverage-pane"></div>
     </main>
   </body>
 </html>

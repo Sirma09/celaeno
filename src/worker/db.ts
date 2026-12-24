@@ -2,7 +2,8 @@ import type { FeedItem } from "./collect/items";
 import type { KevEntry } from "./collect/kev";
 
 /**
- * D1 の読み書きを、この1ファイルにまとめる。表の定義は migrations/0001_collect.sql。
+ * 収集の D1 の読み書き。表の定義は migrations/0001_collect.sql（item_texts と KEV の概要は 0003_explain.sql）。
+ * 朝刊の表は src/worker/edition/store.ts、解説の表は src/worker/explain/store.ts、解答の表は src/worker/answers/store.ts。
  *
  * - SQL の値は、必ずプレースホルダー（?1、?2 …）で渡す。文字列をつなげて SQL を作らない（docs/security.md「4. 利用者と管理」）
  * - 何度実行しても結果が同じになるように書く（冪等。docs/design.md「データの流れ」）。
@@ -60,11 +61,36 @@ export async function saveItems(db: D1Database, sourceId: string, items: FeedIte
            published_at = excluded.published_at
          WHERE items.title IS NOT excluded.title OR items.published_at IS NOT excluded.published_at`,
       )
-      .bind(sourceId, now.toISOString(), JSON.stringify(chunk))
+      // 要約（summary）は items 表に入れないので、送らない
+      .bind(sourceId, now.toISOString(), JSON.stringify(chunk.map(({ title, url, publishedAt }) => ({ title, url, publishedAt }))))
       .run();
     changed += result.meta.changes;
   }
   return changed;
+}
+
+/**
+ * 記事の原文（文字だけにしたフィードの要約）を、解説の資料として一時的に保存する（PR 5、migrations/0003_explain.sql）。
+ * 記事は (情報源, URL) で items 表の行を探して結びつける。毎朝の流れの最後に deleteItemTexts で消す。
+ */
+export async function saveItemTexts(db: D1Database, sourceId: string, texts: { url: string; text: string }[]): Promise<void> {
+  for (const chunk of chunks(texts, ROWS_PER_STATEMENT)) {
+    await db
+      .prepare(
+        `INSERT INTO item_texts (item_id, text)
+         SELECT items.id, json_extract(value, '$.text')
+           FROM json_each(?2) JOIN items ON items.source_id = ?1 AND items.url = json_extract(value, '$.url')
+          WHERE true
+         ON CONFLICT (item_id) DO UPDATE SET text = excluded.text WHERE item_texts.text IS NOT excluded.text`,
+      )
+      .bind(sourceId, JSON.stringify(chunk))
+      .run();
+  }
+}
+
+/** 記事の原文をすべて消す（docs/security.md「2. AIによる解説」の「原文は検査が終わったら消す」） */
+export async function deleteItemTexts(db: D1Database): Promise<void> {
+  await db.prepare(`DELETE FROM item_texts`).run();
 }
 
 /** KEV の項目を保存する。考え方は saveItems と同じ */
@@ -73,17 +99,22 @@ export async function saveKevEntries(db: D1Database, entries: KevEntry[], now: D
   for (const chunk of chunks(entries, ROWS_PER_STATEMENT)) {
     const result = await db
       .prepare(
-        `INSERT INTO kev_entries (cve_id, vendor, product, name, date_added, due_date, ransomware, first_seen_at)
+        `INSERT INTO kev_entries
+           (cve_id, vendor, product, name, date_added, due_date, ransomware, short_description, required_action, first_seen_at)
          SELECT json_extract(value, '$.cveId'), json_extract(value, '$.vendor'), json_extract(value, '$.product'),
                 json_extract(value, '$.name'), json_extract(value, '$.dateAdded'), json_extract(value, '$.dueDate'),
-                json_extract(value, '$.ransomware'), ?1
+                json_extract(value, '$.ransomware'), json_extract(value, '$.shortDescription'),
+                json_extract(value, '$.requiredAction'), ?1
            FROM json_each(?2) WHERE true
          ON CONFLICT (cve_id) DO UPDATE SET
            vendor = excluded.vendor, product = excluded.product, name = excluded.name,
-           date_added = excluded.date_added, due_date = excluded.due_date, ransomware = excluded.ransomware
+           date_added = excluded.date_added, due_date = excluded.due_date, ransomware = excluded.ransomware,
+           short_description = excluded.short_description, required_action = excluded.required_action
          WHERE kev_entries.vendor IS NOT excluded.vendor OR kev_entries.product IS NOT excluded.product
             OR kev_entries.name IS NOT excluded.name OR kev_entries.date_added IS NOT excluded.date_added
-            OR kev_entries.due_date IS NOT excluded.due_date OR kev_entries.ransomware IS NOT excluded.ransomware`,
+            OR kev_entries.due_date IS NOT excluded.due_date OR kev_entries.ransomware IS NOT excluded.ransomware
+            OR kev_entries.short_description IS NOT excluded.short_description
+            OR kev_entries.required_action IS NOT excluded.required_action`,
       )
       .bind(now.toISOString(), JSON.stringify(chunk))
       .run();

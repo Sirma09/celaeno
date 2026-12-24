@@ -11,6 +11,11 @@ export type RawFeedItem = {
   link: string;
   published: string;
   author: string;
+  /**
+   * 本文の要約（RSS の content:encoded か description、Atom の content か summary）。HTML のことがある。
+   * ないときは項目そのものを付けない。解説の資料に使う（PR 5。保存の前に src/worker/explain/sanitize.ts で文字だけにする）
+   */
+  summary?: string;
 };
 
 export type FeedParseFailure =
@@ -61,6 +66,7 @@ export function parseFeed(xml: string): RawFeedItem[] {
       link: text(item, "link"),
       published: text(item, "pubDate") || text(item, "dc:date"),
       author: text(item, "author") || text(item, "dc:creator"),
+      ...summaryOf(item, "content:encoded", "description"),
     }));
   }
 
@@ -71,6 +77,7 @@ export function parseFeed(xml: string): RawFeedItem[] {
       link: text(item, "link"),
       published: text(item, "dc:date"),
       author: text(item, "dc:creator"),
+      ...summaryOf(item, "content:encoded", "description"),
     }));
   }
 
@@ -81,6 +88,7 @@ export function parseFeed(xml: string): RawFeedItem[] {
       link: atomLink(entry),
       published: text(entry, "published") || text(entry, "updated"),
       author: atomAuthor(entry),
+      ...summaryOf(entry, "content", "summary"),
     }));
   }
 
@@ -99,6 +107,15 @@ function child(el: XmlElement, name: string): XmlElement | null {
 /** 子要素の文字。CDATA の中身も文字として含まれる。ない場合は空文字 */
 function text(el: XmlElement, name: string): string {
   return child(el, name)?.text ?? "";
+}
+
+/** 要約。先に書いた名前の要素を優先する。空なら何も返さない（summary の項目を付けない） */
+function summaryOf(el: XmlElement, ...names: string[]): { summary?: string } {
+  for (const name of names) {
+    const value = text(el, name).trim();
+    if (value !== "") return { summary: value };
+  }
+  return {};
 }
 
 /** Atom の記事 URL は <link rel="alternate" href="..."/>。rel がないものも alternate として扱う */

@@ -11,6 +11,9 @@ export const MAX_KEV_ENTRIES = 10_000;
 /** 文字の項目の長さの上限 */
 const MAX_TEXT_LENGTH = 300;
 
+/** 概要と、求められる対応の長さの上限。これより長いものは使わない（項目そのものは残す） */
+const MAX_DESCRIPTION_LENGTH = 2000;
+
 export type KevEntry = {
   cveId: string;
   vendor: string;
@@ -22,6 +25,10 @@ export type KevEntry = {
   dueDate: string | null;
   /** ランサムウェアでの悪用が知られているか */
   ransomware: "Known" | "Unknown" | null;
+  /** 脆弱性の概要（英語）。AI に渡す資料に使う（PR 5）。ないときは項目を付けない */
+  shortDescription?: string;
+  /** 求められる対応（英語）。ないときは項目を付けない */
+  requiredAction?: string;
 };
 
 export type KevParseResult = { entries: KevEntry[]; rejected: number };
@@ -74,7 +81,28 @@ function toKevEntry(v: unknown): KevEntry | null {
   const dueDate = isDate(v.dueDate) ? v.dueDate : null;
   const ransomware = v.knownRansomwareCampaignUse === "Known" || v.knownRansomwareCampaignUse === "Unknown" ? v.knownRansomwareCampaignUse : null;
 
-  return { cveId, vendor, product, name, dateAdded, dueDate, ransomware };
+  const shortDescription = longText(v.shortDescription);
+  const requiredAction = longText(v.requiredAction);
+
+  return {
+    cveId,
+    vendor,
+    product,
+    name,
+    dateAdded,
+    dueDate,
+    ransomware,
+    ...(shortDescription === null ? {} : { shortDescription }),
+    ...(requiredAction === null ? {} : { requiredAction }),
+  };
+}
+
+/** 長めの文字の項目。形や長さが違えば null（項目全体は捨てない） */
+function longText(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (s.length === 0 || s.length > MAX_DESCRIPTION_LENGTH) return null;
+  return s;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

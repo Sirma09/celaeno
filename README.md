@@ -10,11 +10,13 @@ Security news is fast, noisy, and full of jargon. Beginners often see the same i
 
 ## Status
 
-**Early development. Collection works locally; there are no explanations yet, and nothing is deployed.**
+**Early development. Collection, daily selection, AI explanations with checks, and answers work locally with test data; nothing is deployed, and explanations have not been tried with the real API yet.**
 
 - Done (PR 1–2): design documents, project scaffold (Cloudflare Workers + Hono, Vite + Vanilla TypeScript), CI, and security headers.
 - Done (PR 3): a safe fetcher and a daily Cron job that collect CISA KEV and RSS/Atom feeds from an allowlist into D1, recording the status of each source. A minimal page lists the collected headlines. Tested locally only.
-- Planned, not built yet: grouping articles into incidents, the daily selection ("Today's 5" with explanations, and "Also today" with headlines and links only), AI-generated explanations with automated checks, and Web Push notifications.
+- Done (PR 4): grouping articles into incidents by CVE, EPSS scores, the daily selection ("Today" with up to 5 incidents, and "Also today" with headlines and links only), and the list and article pages.
+- Done (PR 5): explanations from the Claude API (no tools given to the model), shown only after automated checks against the sources and a second AI review. Tested with fixed sample responses only.
+- Done (PR 6, partly): writing your own explanation for each incident, and a Coverage page. Web Push is not built yet.
 
 See [`docs/design.md`](docs/design.md) for the planned PR order.
 
@@ -39,5 +41,5 @@ npm run build
 
 CELAENO（セラエノ）は、セキュリティのニュースを毎朝集め、重要な最大5事件を初心者向けに解説する予定の PWA です。
 
-- **現在の状態**：PR 3（安全な取得処理、KEV と RSS の収集、Cron、最小の一覧）まで完了しています。収集は手元でだけ確かめており、本番には反映していません。解説はまだありません。
+- **現在の状態**：PR 6（自分の言葉で書く欄、Coverage）まで、手元とテストで動いています。Web Push は未実装です。本番には反映しておらず、AI の解説は固定の見本でだけ確かめています。
 - **方針**：セキュリティを最優先します。取得した記事は攻撃者が書いたものとして扱う予定です。AI の解説は、プログラムでの原文との照合と、別の AI による検査の両方に通ったものだけを出す予定です。CSP に外部のドメイン、`unsafe-inline`、`unsafe-eval` は足さず、広告は入れません。公開リポジトリにはコード、テスト、設計文書、架空データだけを置き、本番用プロンプトと概念辞典は非公開で管理する予定です。秘密情報、個人データ、記事の本文はどこにもコミットしません。

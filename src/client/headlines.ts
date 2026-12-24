@@ -1,11 +1,13 @@
-import { ALLOWED_HOSTS, toAllowedUrl } from "../shared/sources";
+import { ALLOWED_HOSTS } from "../shared/sources";
+import { el, safeLink } from "./dom";
+import { formatDay } from "./format";
 
 /**
- * 動作確認用の最小の一覧（PR 3）の部品。/api/items の見出しを、1件ずつ <li> にする。
+ * 見出しとリンクだけの1行（PR 3 の最小の一覧で作り、PR 4 から Also today の行に使う）。
  *
  * docs/security.md「3. 表示」を守る。
  * - 外から来た文字（見出し、情報源名）は textContent で入れる。innerHTML は使わない
- * - リンクにするのは、https: で許可リストのホストの URL だけ（toAllowedUrl）。それ以外は文字だけにする
+ * - リンクにするのは、https: で許可リストのホストの URL だけ（dom.ts の safeLink）。それ以外は文字だけにする
  * - リンクは新しいタブで開き、noopener noreferrer を付ける
  *
  * テストは test/client/headlines.test.ts（jsdom の環境で動かす）。
@@ -32,40 +34,22 @@ export function toHeadlines(data: unknown): Headline[] {
  * @param allowedHosts 本番では常に ALLOWED_HOSTS。テストでは example.com などの予約済みのホストを渡す
  */
 export function renderHeadline(h: Headline, allowedHosts: ReadonlySet<string> = ALLOWED_HOSTS): HTMLLIElement {
-  const li = document.createElement("li");
-
   // 見出し。リンクにしてよい URL のときだけ <a> にし、それ以外は <span> にする
-  const href = toAllowedUrl(h.url, allowedHosts);
-  let title: HTMLElement;
-  if (href === null) {
-    title = document.createElement("span");
-  } else {
-    const a = document.createElement("a");
-    a.href = href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    title = a;
+  const title = safeLink(h.title, h.url, "title", allowedHosts);
+
+  // 情報源名と日付。日付がないとき（KEV だけの事件）は情報源名だけ
+  const meta = el("p", { className: "meta" }, el("span", {}, h.source));
+  const day = formatDate(h.publishedAt);
+  if (day !== "") {
+    const time = el("time", {}, day);
+    time.dateTime = h.publishedAt;
+    meta.append(" · ", time);
   }
-  title.className = "title";
-  title.textContent = h.title;
 
-  // 情報源名と日付
-  const meta = document.createElement("p");
-  meta.className = "meta";
-  const source = document.createElement("span");
-  source.textContent = h.source;
-  const time = document.createElement("time");
-  time.dateTime = h.publishedAt;
-  time.textContent = formatDate(h.publishedAt);
-  meta.append(source, " · ", time);
-
-  li.append(title, meta);
-  return li;
+  return el("li", {}, title, meta);
 }
 
 /** "Dec 16" の形。日付は日本時間で数える */
 export function formatDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "Asia/Tokyo" }).format(d);
+  return formatDay(iso);
 }
