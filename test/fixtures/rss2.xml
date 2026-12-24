@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Example Research Blog</title>
+    <link>https://rss.example.com/</link>
+    <item>
+      <title>架空の製品 Example Gateway に認証回避の脆弱性</title>
+      <link>https://rss.example.com/posts/gateway-auth-bypass</link>
+      <pubDate>Sun, 20 Dec 2026 09:00:00 +0900</pubDate>
+      <dc:creator>Example Researcher</dc:creator>
+    </item>
+    <item>
+      <title><![CDATA[<script>alert(1)</script><img src=x onerror=alert(2)> 見出しに書かれたタグ]]></title>
+      <link>https://rss.example.com/posts/tags-in-title</link>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>広告の記事</title>
+      <link>https://rss.example.com/posts/sponsored</link>
+      <pubDate>Sat, 19 Dec 2026 10:00:00 GMT</pubDate>
+      <author>Sponsored by Example Vendor</author>
+    </item>
+    <item>
+      <title>javascript: のリンク</title>
+      <link>javascript:alert(document.cookie)</link>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>日付が壊れている記事</title>
+      <link>https://rss.example.com/posts/broken-date</link>
+      <pubDate>not a date</pubDate>
+    </item>
+  </channel>
+</rss>

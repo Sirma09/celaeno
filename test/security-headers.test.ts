@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { app, type Bindings } from "../src/worker/index";
+import { app, type Bindings } from "../src/worker/app";
 
 /**
  * 期待する CSP の全文。実装の定数は使わず、ここに直接書く。
@@ -7,14 +7,15 @@ import { app, type Bindings } from "../src/worker/index";
  * CSP を変えるときは、実装（src/worker/security-headers.ts）とこの文字列の両方を、意図して書き換える。
  */
 const EXPECTED_CSP =
-  "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 /**
  * 本物の ASSETS の代わり。渡した関数で応答を決める。
  * Fetcher には fetch 以外のメソッドもあるが、この Worker は fetch しか使わない。
  */
 function fakeEnv(fetch: (req: Request) => Promise<Response>): Bindings {
-  return { ASSETS: { fetch } as unknown as Fetcher };
+  // このテストの道筋は DB を使わないので、空のものを入れておく
+  return { ASSETS: { fetch } as unknown as Fetcher, DB: {} as D1Database };
 }
 
 const okAssets = fakeEnv(async () =>

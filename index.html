@@ -9,8 +9,16 @@
   </head>
   <body>
     <main>
-      <h1>CELAENO</h1>
-      <p>Multiple sources. One clear story.</p>
+      <header>
+        <h1>CELAENO</h1>
+        <p class="tagline">Multiple sources. One clear story.</p>
+      </header>
+      <!-- 動作確認用の最小の一覧（PR 3）。中身は src/client/main.ts が textContent で入れる -->
+      <section aria-labelledby="headlines-title">
+        <h2 id="headlines-title">Headlines</h2>
+        <p id="headlines-status" aria-live="polite">Loading</p>
+        <ol id="headlines"></ol>
+      </section>
     </main>
   </body>
 </html>

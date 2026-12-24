@@ -5,5 +5,7 @@
     "lib": ["ES2023"],
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src/worker", "test", "vite.config.ts"]
+  "include": ["src/worker", "src/shared", "test", "vite.config.ts"],
+  // 一覧画面のテストは DOM の型を使うので、tsconfig.client.json で検査する
+  "exclude": ["test/client"]
 }

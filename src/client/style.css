@@ -3,6 +3,7 @@
   --graphite-bg: #17191c; /* 背景 */
   --frost: #edeff2; /* 文字 */
   --frost-sub: #c9ced6; /* 本文の補助 */
+  --mist: #9ba3ae; /* 補足 */
 
   color-scheme: dark;
 }
@@ -20,24 +21,59 @@ body {
 
 main {
   box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  padding: 24px;
-  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px;
 }
 
 h1 {
   margin: 0;
-  font-size: 2.5rem;
+  font-size: 2rem;
   font-weight: 300;
   letter-spacing: 0.2em;
 }
 
-p {
-  margin: 16px 0 0;
+.tagline {
+  margin: 8px 0 0;
   color: var(--frost-sub);
   font-size: 1rem;
   line-height: 1.85;
+}
+
+/* 動作確認用の最小の一覧（PR 3）。見た目は PR 4 で作り直す */
+h2 {
+  margin: 40px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--frost-sub);
+}
+
+#headlines-status {
+  margin: 0;
+  color: var(--mist);
+  font-size: 0.875rem;
+}
+
+#headlines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#headlines li {
+  padding: 12px 0;
+  border-bottom: 1px solid #272c32;
+}
+
+#headlines .title {
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--frost);
+  overflow-wrap: anywhere;
+}
+
+#headlines .meta {
+  margin: 4px 0 0;
+  font-size: 0.8125rem; /* 13px */
+  color: var(--mist);
 }

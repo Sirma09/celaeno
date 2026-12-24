@@ -44,8 +44,6 @@ Cron（毎朝 7:00 JST）
 | 研究 | Project Zero | `https://projectzero.google/feed.xml` |
 | 研究 | watchTowr Labs | `https://labs.watchtowr.com/rss/` |
 | 研究 | Cisco Talos | `https://blog.talosintelligence.com/rss/` |
-| 研究 | Unit 42 | `https://unit42.paloaltonetworks.com/feed/` |
-| 報道 | BleepingComputer | `https://www.bleepingcomputer.com/feed/` |
 | 報道 | The Record | `https://therecord.media/feed` |
 | 報道 | Security NEXT | `https://www.security-next.com/feed` |
 | 報道 | piyolog | `https://piyolog.hatenadiary.jp/rss` |
@@ -54,7 +52,8 @@ Cron（毎朝 7:00 JST）
 - 著者欄が「Sponsored by」で始まる記事は除く
 - 報道は、事件を知るきっかけとリンクに使う。解説の根拠は公式と研究の原文に置く。公式も研究もない事件は「No official confirmation yet」と表示する
 - 取得は1日1回。条件付きリクエスト（ETag など）を使い、相手に負担をかけない
-- 実装の前に、各サイトの利用規約とrobots.txtを確認し、結果を `docs/adr/` に残す
+- 1つのフィードから保存するのは、先頭から最大200件。超えた分は捨て、捨てた件数として記録する（D1 への書き込み量を抑えるため）
+- 実装の前に、各サイトの利用規約とrobots.txtを確認し、結果を `docs/adr/` に残す（PR 3 で確認。Unit 42 と BleepingComputer は外した。docs/adr/0006）
 
 ## 公開と非公開
 | 公開リポジトリ | 非公開 |
@@ -67,14 +66,14 @@ Cron（毎朝 7:00 JST）
 |---|---|---|
 | 1 | この文書一式と `.gitignore` | 内容を本人が確認 |
 | 2 | 雛形、CI、セキュリティヘッダー | 手元で画面が開き、CIが通る |
-| 3 | 安全な取得処理、KEVとRSSの収集、情報源の状態表示 | 収集の攻撃テストが通り、D1に入る。1つ落ちても、ほかが動く |
-| 4 | 事件の束ね、EPSS、Today's 5 の選択と Also today、一覧と記事の画面 | 同じCVEの記事が1件にまとまる。`docs/ui.md` の確認項目を満たす |
+| 3 | 安全な取得処理、KEVとRSSの収集、情報源の状態の記録、Cron、動作確認用の最小の一覧画面 | 収集の攻撃テストが通り、D1に入る。1つ落ちても、ほかが動く |
+| 4 | 事件の束ね、EPSS、Today's 5 の選択と Also today、一覧と記事の画面、情報源の状態表示 | 同じCVEの記事が1件にまとまる。`docs/ui.md` の確認項目を満たす |
 | 5 | 解説の生成と検査 | AIの攻撃テストが通る |
 | 6 | 自分の言葉で書く欄、Coverage、Web Push | 解答が保存される。実機に届く |
-| 7 | 公開デモとREADME | 架空データだけで動く |
+| 7 | 公開デモとREADME、本番からの取得確認、CPU時間の実測 | 架空データだけで動く。本番の Cron で各情報源から取れ、CPU時間が無料枠に収まる |
 
 PR 4 が終わったら、AIの解説がないまま1週間使い、選び方を直す。
 
 ## 先に確かめること
-- Workersの無料枠にはCPU時間の制限がある。KEVのJSONは約2MBあるので、PR 3 で実測する
-- 情報源によっては、クラウドからの取得を拒否することがある。PR 3 で本番環境から確かめる。拒否されても回避策は取らず、その情報源を外す
+- Workersの無料枠にはCPU時間の制限がある。KEVのJSONは約2MBあるので、PR 7 で実測する（PR 3 では手元とテストだけで動かし、本番に反映しないため）
+- 情報源によっては、クラウドからの取得を拒否することがある。PR 7 で本番環境から確かめる。拒否されても回避策は取らず、その情報源を外す

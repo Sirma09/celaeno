@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Labs</title>
+  <entry>
+    <title>Fictional exploit chain in Example VPN</title>
+    <link rel="alternate" type="text/html" href="https://atom.example.com/blog/example-vpn"/>
+    <link rel="replies" href="https://atom.example.com/blog/example-vpn/comments"/>
+    <published>2026-12-18T08:00:00Z</published>
+    <updated>2026-12-19T08:00:00Z</updated>
+    <author><name>Example Labs Team</name></author>
+  </entry>
+  <entry>
+    <title>Only updated date &amp; no rel</title>
+    <link href="https://atom.example.com/blog/no-rel"/>
+    <updated>2026-12-17T08:00:00Z</updated>
+  </entry>
+</feed>
