@@ -1,0 +1,39 @@
+{
+  "title": "Example Known Exploited Vulnerabilities Catalog",
+  "catalogVersion": "2099.01.01",
+  "count": 4,
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2099-0001",
+      "vendorProject": "Example Corp",
+      "product": "Example Mail Server",
+      "vulnerabilityName": "Example Mail Server Authentication Bypass Vulnerability",
+      "dateAdded": "2026-12-20",
+      "dueDate": "2027-01-10",
+      "knownRansomwareCampaignUse": "Known"
+    },
+    {
+      "cveID": "CVE-2099-0002",
+      "vendorProject": "Example Corp",
+      "product": "Example Gateway",
+      "vulnerabilityName": "Example Gateway Command Injection Vulnerability",
+      "dateAdded": "2026-12-19",
+      "dueDate": "2027-01-09",
+      "knownRansomwareCampaignUse": "Unknown"
+    },
+    {
+      "cveID": "not-a-cve",
+      "vendorProject": "Example Corp",
+      "product": "Broken",
+      "vulnerabilityName": "CVE 番号の形が壊れている項目",
+      "dateAdded": "2026-12-19"
+    },
+    {
+      "cveID": "CVE-2099-0003",
+      "vendorProject": "Example Corp",
+      "product": "Broken",
+      "vulnerabilityName": "日付が実在しない項目",
+      "dateAdded": "2026-02-30"
+    }
+  ]
+}

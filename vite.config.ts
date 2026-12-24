@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     environment: "node",
+    // テストから外部に通信しないように、本物の fetch を差し替える
+    setupFiles: ["test/setup.ts"],
   },
 });

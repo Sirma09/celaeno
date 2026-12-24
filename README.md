@@ -10,10 +10,11 @@ Security news is fast, noisy, and full of jargon. Beginners often see the same i
 
 ## Status
 
-**Early development. There is no working news feed yet.**
+**Early development. Collection works locally; there are no explanations yet, and nothing is deployed.**
 
-- Done (PR 1–2): design documents, project scaffold (Cloudflare Workers + Hono, Vite + Vanilla TypeScript), CI, and security headers. The page currently shows only the app name and tagline.
-- Planned, not built yet: news collection, grouping articles into incidents, the daily selection ("Today's 5" with explanations, and "Also today" with headlines and links only), AI-generated explanations with automated checks, and Web Push notifications.
+- Done (PR 1–2): design documents, project scaffold (Cloudflare Workers + Hono, Vite + Vanilla TypeScript), CI, and security headers.
+- Done (PR 3): a safe fetcher and a daily Cron job that collect CISA KEV and RSS/Atom feeds from an allowlist into D1, recording the status of each source. A minimal page lists the collected headlines. Tested locally only.
+- Planned, not built yet: grouping articles into incidents, the daily selection ("Today's 5" with explanations, and "Also today" with headlines and links only), AI-generated explanations with automated checks, and Web Push notifications.
 
 See [`docs/design.md`](docs/design.md) for the planned PR order.
 
@@ -38,5 +39,5 @@ npm run build
 
 CELAENO（セラエノ）は、セキュリティのニュースを毎朝集め、重要な最大5事件を初心者向けに解説する予定の PWA です。
 
-- **現在の状態**：PR 2（雛形、CI、セキュリティヘッダー）まで完了しています。まだニュースの収集も解説も動いておらず、画面にはアプリ名とタグラインだけが表示されます。
+- **現在の状態**：PR 3（安全な取得処理、KEV と RSS の収集、Cron、最小の一覧）まで完了しています。収集は手元でだけ確かめており、本番には反映していません。解説はまだありません。
 - **方針**：セキュリティを最優先します。取得した記事は攻撃者が書いたものとして扱う予定です。AI の解説は、プログラムでの原文との照合と、別の AI による検査の両方に通ったものだけを出す予定です。CSP に外部のドメイン、`unsafe-inline`、`unsafe-eval` は足さず、広告は入れません。公開リポジトリにはコード、テスト、設計文書、架空データだけを置き、本番用プロンプトと概念辞典は非公開で管理する予定です。秘密情報、個人データ、記事の本文はどこにもコミットしません。

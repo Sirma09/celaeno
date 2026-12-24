@@ -14,6 +14,21 @@
     "run_worker_first": true
   },
 
+  // 毎朝 6:00 JST（= 21:00 UTC）に収集する。Cron の時刻は UTC で書く
+  "triggers": {
+    "crons": ["0 21 * * *"]
+  },
+
+  // 記事と情報源の状態を入れるデータベース。表は migrations/ の SQL で作る。
+  // いまは手元（--local）だけで使う。本番の database_id は、デプロイのときに人が決める（PR 7）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "celaeno",
+      "migrations_dir": "migrations"
+    }
+  ],
+
   // wrangler の利用状況をCloudflareに送らない（docs/adr/0002）
   "send_metrics": false,
 

@@ -5,15 +5,17 @@ import type { MiddlewareHandler } from "hono";
  *
  * `default-src 'none'` で全部を禁止してから、いま必要なものだけを自分のドメイン（'self'）に許可する。
  * - script-src / style-src: Vite が出力した JS と CSS を読むため
+ * - connect-src: 画面の JS が、同じドメインの /api/items から見出しを読むため（PR 3、docs/adr/0007）
  * - base-uri / form-action / frame-ancestors: default-src では塞がらないので、個別に 'none' を書く
  *
  * 'unsafe-inline' と 'unsafe-eval' は使わない（テストで確認している）。
- * 画像、フォント、通信が必要になったら、その PR でここに足す。
+ * 画像、フォントが必要になったら、その PR でここに足す。
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
+  "connect-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
