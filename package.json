@@ -24,7 +24,7 @@
     "@fontsource/ibm-plex-sans-jp": "5.3.2",
     "@fontsource/shippori-mincho": "5.3.1",
     "jsdom": "31.3.0",
-    "miniflare": "5.20261208.1",
+    "miniflare": "5.20261216.0",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2",
